@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Status — Unlimited Feed, Connect & Chat</title>
+  <title>Status — Unlimited Feed, Connect & AI Chat</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,6 +15,7 @@
     <div class="brand-left">
       <div class="brand-logo">Status</div>
       <div class="unlimited-pill">∞ Unlimited</div>
+      <div class="ai-pill">✨ AI Ready</div>
     </div>
     <div class="header-actions">
       <button type="button" class="account-chip-btn" id="openAccountModalBtn">
@@ -37,6 +38,7 @@
       <button type="button" class="btn-secondary" id="quickSwitchAccountBtn">Login / Switch User</button>
     </div>
 
+    <!-- TAB 1: FEED -->
     <section class="tab-view active" id="feedTab">
       <div class="section-label">Active Personas &amp; Connected Users</div>
       <div class="persona-strip" id="personaStrip"></div>
@@ -51,6 +53,7 @@
       <div id="feedList"></div>
     </section>
 
+    <!-- TAB 2: CONNECT BY USER ID OR IGN -->
     <section class="tab-view" id="connectTab">
       <div class="connect-card">
         <div class="modal-title">Connect by User ID or IGN</div>
@@ -62,28 +65,39 @@
       </div>
     </section>
 
+    <!-- TAB 3: UNLIMITED AI & USER CHATS -->
     <section class="tab-view" id="chatsTab">
       <div class="chat-top-bar">
         <div class="section-label" style="margin-bottom: 0;">Unlimited Chat</div>
-        <button type="button" class="btn-secondary" id="openCreateCharBtn">+ Create Character</button>
+        <div class="chat-controls-right">
+          <select class="tone-select" id="aiToneSelect" title="AI Reply Style">
+            <option value="chill">AI Tone: Chill</option>
+            <option value="playful">AI Tone: Playful</option>
+            <option value="supportive">AI Tone: Supportive</option>
+          </select>
+          <button type="button" class="btn-secondary" id="openCreateCharBtn">+ Create Character</button>
+        </div>
       </div>
 
       <div class="chat-thread-pills" id="chatThreadPills"></div>
       <div class="chat-box" id="chatBox"></div>
+      <div class="typing-indicator" id="typingIndicator" style="display: none;">AI is typing a reply...</div>
 
       <div class="quick-prompts">
         <button type="button" class="quick-chip" data-prompt="Hey! What's your vibe right now?">Hey! What's your vibe?</button>
         <button type="button" class="quick-chip" data-prompt="Can you send me a pic of where you are?">Send me a pic 📸</button>
-        <button type="button" class="quick-chip" data-prompt="Tell me something fun from your world today.">Fun story</button>
+        <button type="button" class="quick-chip" data-prompt="I'm feeling a bit tired today, talk to me.">Need a chat</button>
+        <button type="button" class="quick-chip" data-prompt="Give me a random fun idea or story.">Fun idea</button>
       </div>
 
       <form class="chat-input-bar" id="chatForm">
-        <input type="text" class="chat-input" id="chatInput" placeholder="Type a message (no limits)..." autocomplete="off" />
+        <input type="text" class="chat-input" id="chatInput" placeholder="Type a message (unlimited AI & user chat)..." autocomplete="off" />
         <button type="button" class="btn-secondary" id="requestPhotoBtn" title="Request Photo Card">📸</button>
         <button type="submit" class="btn-primary">Send</button>
       </form>
     </section>
 
+    <!-- TAB 4: MY WORLD -->
     <section class="tab-view" id="worldTab">
       <div class="settings-card">
         <div class="modal-title">My World Settings</div>
@@ -128,6 +142,7 @@
     </button>
   </nav>
 
+  <!-- Login / Profile Portal Modal -->
   <div class="modal-backdrop" id="accountModal">
     <div class="modal-card">
       <div class="modal-title">Login / Profile Portal</div>
@@ -154,6 +169,7 @@
     </div>
   </div>
 
+  <!-- Status Modal -->
   <div class="modal-backdrop" id="statusModal">
     <div class="modal-card">
       <div class="modal-title">Update Your Status</div>
@@ -175,9 +191,10 @@
     </div>
   </div>
 
+  <!-- Create Character Modal -->
   <div class="modal-backdrop" id="createCharModal">
     <div class="modal-card">
-      <div class="modal-title">Create Fictional Character</div>
+      <div class="modal-title">Create Fictional AI Character</div>
       <div class="field-group">
         <label class="field-label" for="newCharName">Character Name</label>
         <input type="text" class="field-input" id="newCharName" placeholder="e.g., Sora, Luna, Vance" />
