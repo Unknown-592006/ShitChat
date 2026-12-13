@@ -42,6 +42,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .brand-left {
@@ -68,13 +69,23 @@ body {
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 999px;
-  letter-spacing: 0.3px;
+}
+
+.ai-pill {
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  color: #67e8f9;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .status-chip-btn, .account-chip-btn {
@@ -161,6 +172,16 @@ body {
   color: #67e8f9;
 }
 
+.ai-badge {
+  background: rgba(168, 85, 247, 0.22);
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  color: #e9d5ff;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
 .section-label {
   font-size: 0.78rem;
   font-weight: 700;
@@ -184,7 +205,7 @@ body {
 }
 
 .persona-card {
-  min-width: 84px;
+  min-width: 88px;
   background: var(--bg-card);
   border: 1px solid var(--border-soft);
   border-radius: 18px;
@@ -224,7 +245,7 @@ body {
   font-size: 0.68rem;
   color: #f9a8d4;
   white-space: nowrap;
-  max-width: 76px;
+  max-width: 78px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -426,6 +447,25 @@ body {
   flex-wrap: wrap;
 }
 
+.chat-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tone-select {
+  background: var(--bg-elevated);
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  color: #f3e8ff;
+  border-radius: 12px;
+  padding: 7px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
 .chat-thread-pills {
   display: flex;
   gap: 8px;
@@ -462,12 +502,19 @@ body {
   border: 1px solid var(--border-soft);
   border-radius: 22px;
   padding: 14px;
-  height: 410px;
+  height: 395px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
+}
+
+.typing-indicator {
+  font-size: 0.78rem;
+  color: #67e8f9;
+  font-weight: 600;
+  padding: 2px 6px 6px;
 }
 
 .msg-row {
