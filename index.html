@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Status — Unlimited Feed, Connect & Chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand-left">
+      <div class="brand-logo">Status</div>
+      <div class="unlimited-pill">∞ Unlimited</div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="account-chip-btn" id="openAccountModalBtn">
+        <span id="headerAvatar">😎</span>
+        <span id="headerIgn">PlayerOne</span>
+      </button>
+      <button type="button" class="status-chip-btn" id="openStatusModalBtn">
+        <span class="status-dot"></span>
+        <span id="headerStatusText">Online &amp; vibing</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="account-banner">
+      <div class="account-meta">
+        Logged in as <strong id="bannerIgn">PlayerOne</strong>
+        <span class="id-tag" id="bannerUserId">ID: ST-1001</span>
+      </div>
+      <button type="button" class="btn-secondary" id="quickSwitchAccountBtn">Login / Switch User</button>
+    </div>
+
+    <section class="tab-view active" id="feedTab">
+      <div class="section-label">Active Personas &amp; Connected Users</div>
+      <div class="persona-strip" id="personaStrip"></div>
+
+      <div class="composer-card">
+        <div class="composer-row">
+          <textarea class="composer-input" id="postInput" rows="2" placeholder="Share a status update with your world..."></textarea>
+          <button type="button" class="btn-primary" id="publishPostBtn">Post</button>
+        </div>
+      </div>
+
+      <div id="feedList"></div>
+    </section>
+
+    <section class="tab-view" id="connectTab">
+      <div class="connect-card">
+        <div class="modal-title">Connect by User ID or IGN</div>
+        <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 10px;">
+          Search by <strong>IGN</strong> or <strong>User ID</strong> (e.g., <code>ST-1002</code>, <code>ST-1003</code>, or any logged-in account in another tab) to follow and chat.
+        </p>
+        <input type="text" class="search-bar" id="connectSearchInput" placeholder="Search IGN or User ID like ST-1002, Kael, Nova..." />
+        <div id="connectDirectoryList"></div>
+      </div>
+    </section>
+
+    <section class="tab-view" id="chatsTab">
+      <div class="chat-top-bar">
+        <div class="section-label" style="margin-bottom: 0;">Unlimited Chat</div>
+        <button type="button" class="btn-secondary" id="openCreateCharBtn">+ Create Character</button>
+      </div>
+
+      <div class="chat-thread-pills" id="chatThreadPills"></div>
+      <div class="chat-box" id="chatBox"></div>
+
+      <div class="quick-prompts">
+        <button type="button" class="quick-chip" data-prompt="Hey! What's your vibe right now?">Hey! What's your vibe?</button>
+        <button type="button" class="quick-chip" data-prompt="Can you send me a pic of where you are?">Send me a pic 📸</button>
+        <button type="button" class="quick-chip" data-prompt="Tell me something fun from your world today.">Fun story</button>
+      </div>
+
+      <form class="chat-input-bar" id="chatForm">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Type a message (no limits)..." autocomplete="off" />
+        <button type="button" class="btn-secondary" id="requestPhotoBtn" title="Request Photo Card">📸</button>
+        <button type="submit" class="btn-primary">Send</button>
+      </form>
+    </section>
+
+    <section class="tab-view" id="worldTab">
+      <div class="settings-card">
+        <div class="modal-title">My World Settings</div>
+        <div class="field-group">
+          <label class="field-label" for="worldNameInput">World Name</label>
+          <input type="text" class="field-input" id="worldNameInput" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="worldWeatherInput">Atmosphere / Weather</label>
+          <input type="text" class="field-input" id="worldWeatherInput" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="worldSpotInput">Favorite Hangout Spot</label>
+          <input type="text" class="field-input" id="worldSpotInput" />
+        </div>
+        <button type="button" class="btn-primary" id="saveWorldBtn">Save World</button>
+      </div>
+
+      <div class="settings-card">
+        <div class="modal-title">Saved Aesthetic Photo Cards (<span id="galleryCount">0</span>)</div>
+        <div class="gallery-grid" id="photoGalleryGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="feedTab">
+      <span class="ico">✨</span>
+      <span>Feed</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="connectTab">
+      <span class="ico">🔎</span>
+      <span>Connect</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="chatsTab">
+      <span class="ico">💬</span>
+      <span>Chats</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="worldTab">
+      <span class="ico">🌍</span>
+      <span>My World</span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal-card">
+      <div class="modal-title">Login / Profile Portal</div>
+      <div class="field-group">
+        <label class="field-label" for="loginIgnInput">In-Game Name / Display Name (IGN)</label>
+        <input type="text" class="field-input" id="loginIgnInput" placeholder="e.g., Alexia, JayR, Nova" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="loginUserIdInput">User ID (Unique ID to Follow/Connect)</label>
+        <input type="text" class="field-input" id="loginUserIdInput" placeholder="e.g., ST-1001" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="loginAvatarInput">Avatar Emoji</label>
+        <input type="text" class="field-input" id="loginAvatarInput" maxlength="4" placeholder="😎" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="loginBioInput">Short Bio</label>
+        <input type="text" class="field-input" id="loginBioInput" placeholder="Exploring the Status world..." />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="closeAccountModalBtn">Cancel</button>
+        <button type="button" class="btn-primary" id="saveAccountBtn">Login &amp; Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="statusModal">
+    <div class="modal-card">
+      <div class="modal-title">Update Your Status</div>
+      <div class="preset-grid" id="statusPresets">
+        <button type="button" class="preset-btn">Online &amp; vibing</button>
+        <button type="button" class="preset-btn">Listening to music</button>
+        <button type="button" class="preset-btn">Late night thoughts</button>
+        <button type="button" class="preset-btn">Exploring new spots</button>
+        <button type="button" class="preset-btn">Coffee break</button>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="customStatusInput">Custom Status</label>
+        <input type="text" class="field-input" id="customStatusInput" placeholder="Type your current status..." />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="closeStatusModalBtn">Close</button>
+        <button type="button" class="btn-primary" id="saveStatusBtn">Update</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="createCharModal">
+    <div class="modal-card">
+      <div class="modal-title">Create Fictional Character</div>
+      <div class="field-group">
+        <label class="field-label" for="newCharName">Character Name</label>
+        <input type="text" class="field-input" id="newCharName" placeholder="e.g., Sora, Luna, Vance" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="newCharAvatar">Avatar Emoji</label>
+        <input type="text" class="field-input" id="newCharAvatar" maxlength="4" value="🌙" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="newCharMood">Current Status / Mood</label>
+        <input type="text" class="field-input" id="newCharMood" value="Stargazing &amp; chilling" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="newCharStyle">Personality / Vibe</label>
+        <input type="text" class="field-input" id="newCharStyle" value="Chill, friendly, poetic" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="closeCreateModalBtn">Cancel</button>
+        <button type="button" class="btn-primary" id="saveNewCharBtn">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
