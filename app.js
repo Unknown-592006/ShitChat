@@ -1,5 +1,5 @@
-const STORAGE_KEY = 'status_app_state_v2';
-const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('status_world_sync_v2') : null;
+const STORAGE_KEY = 'status_app_state_v3';
+const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('status_world_sync_v3') : null;
 
 const SCENIC_TEMPLATES = [
   {
@@ -33,6 +33,14 @@ const SCENIC_TEMPLATES = [
     bg2: '#0284c7',
     accent: '#fef08a',
     icon: '🌿'
+  },
+  {
+    title: 'Pastel Sky Overlook',
+    tag: 'Cloud Drift & Horizon',
+    bg1: '#f472b6',
+    bg2: '#38bdf8',
+    accent: '#fef9c3',
+    icon: '☁️'
   }
 ];
 
@@ -67,11 +75,12 @@ const DEFAULT_CHARACTERS = [
 ];
 
 const DEFAULT_STATE = {
+  aiTone: 'chill',
   account: {
     ign: 'PlayerOne',
     userId: 'ST-1001',
     avatar: '😎',
-    bio: 'Hanging out in the Status world with unlimited chats.',
+    bio: 'Hanging out in the Status world with unlimited AI & user chats.',
     status: 'Online & vibing'
   },
   registeredUsers: [
@@ -97,7 +106,8 @@ const DEFAULT_STATE = {
       time: 'Just now',
       text: 'Found a quiet corner table with pastel lights. Ask me for a pic if you want to see the view!',
       likes: 4,
-      likedByUser: false
+      likedByUser: false,
+      isPersona: true
     },
     {
       id: 'p2',
@@ -107,7 +117,8 @@ const DEFAULT_STATE = {
       time: '5m ago',
       text: 'Unlimited chat mode feels so smooth. Drop a message whenever you are around.',
       likes: 6,
-      likedByUser: false
+      likedByUser: false,
+      isPersona: true
     }
   ],
   messages: {
@@ -115,7 +126,7 @@ const DEFAULT_STATE = {
       {
         id: 'm1',
         sender: 'peer',
-        text: 'Hey! Welcome to Status. Ask me anything or say "send a pic" and I will share a scenic snapshot.',
+        text: 'Hey! I am Kael (AI Persona). Ask me anything, share what is on your mind, or ask for a pic!',
         time: 'Now',
         photo: null
       }
@@ -124,7 +135,7 @@ const DEFAULT_STATE = {
       {
         id: 'm2',
         sender: 'peer',
-        text: 'Hi there! How is your day going in your world?',
+        text: 'Hi there! Mika here—how is your vibe today in your world?',
         time: 'Now',
         photo: null
       }
@@ -133,7 +144,7 @@ const DEFAULT_STATE = {
       {
         id: 'm3',
         sender: 'peer',
-        text: 'Night lights are already glowing out here. Want to chat or grab a photo card?',
+        text: 'Ren checking in! Night lights are glowing out here. Want to chat or grab a photo card?',
         time: 'Now',
         photo: null
       }
@@ -166,6 +177,7 @@ function loadState() {
 }
 
 let state = loadState();
+let isGeneratingAiReply = false;
 
 function saveState(broadcast = true) {
   try {
@@ -250,12 +262,64 @@ function getAllChatTargets() {
   return [...charTargets, ...followedUserTargets];
 }
 
+// Built-in Contextual AI Reply Generator for Non-Human / Persona Bots
+function generateAiBotReply(targetObj, userText, wantsPhoto) {
+  const lower = userText.toLowerCase();
+  const tone = state.aiTone || 'chill';
+  const ign = state.account.ign;
+  const worldName = state.world.name;
+  const spot = state.world.spot;
+  const weather = state.world.weather.toLowerCase();
+
+  let coreReply = '';
+
+  if (wantsPhoto) {
+    const photoPool = {
+      chill: `Here is a quick snapshot from ${spot} in ${worldName}. ${weather} right now—super relaxing.`,
+      playful: `Say less! Just snapped this view for you in ${worldName}. Rate the vibe out of 10!`,
+      supportive: `I captured this calm spot in ${worldName} for you, ${ign}. Hope it brings a little peace to your day.`
+    };
+    coreReply = photoPool[tone] || photoPool.chill;
+  } else if (/\b(hi|hello|hey|yo|kumusta|musta|sup)\b/i.test(lower)) {
+    const greetPool = {
+      chill: `Hey ${ign}! I'm ${targetObj.name}, currently on "${targetObj.mood}". What's on your mind?`,
+      playful: `Yo ${ign}! ${targetObj.name} has entered the chat. Ready for random stories or chill talks?`,
+      supportive: `Hi ${ign}, I'm right here with you. How are you feeling today?`
+    };
+    coreReply = greetPool[tone];
+  } else if (/\b(tired|sleepy|sad|stressed|down|lutang|pagod|upset|lonely)\b/i.test(lower)) {
+    const carePool = {
+      chill: `Take it slow, ${ign}. Even in ${worldName}, everyone needs a quiet breather sometimes.`,
+      playful: `Okay pause mode for a sec, ${ign}—let's keep things light and easy. Want a random story or a scenic card?`,
+      supportive: `I hear you, ${ign}. You don't have to rush anything—I'm here to chat as long as you need.`
+    };
+    coreReply = carePool[tone];
+  } else if (/\b(story|idea|joke|game|what are you doing|vibe)\b/i.test(lower)) {
+    const ideaPool = {
+      chill: `Earlier I was ${targetObj.mood.toLowerCase()} near ${spot} while ${weather}. What kind of scene are you picturing today?`,
+      playful: `Plot twist: in ${worldName}, ${spot} has a secret rooftop view when the lights turn on. Should we explore it next?`,
+      supportive: `I was just ${targetObj.mood.toLowerCase()} and thinking about how nice it is to catch up with you, ${ign}.`
+    };
+    coreReply = ideaPool[tone];
+  } else {
+    const generalPool = {
+      chill: `Got it, ${ign}. Speaking as ${targetObj.name} (${targetObj.style}), "${userText}" sounds interesting—tell me more.`,
+      playful: `Ooh, "${userText}"? That's a solid topic, ${ign}! Keep going, I'm all ears.`,
+      supportive: `Thanks for sharing that with me, ${ign}. What part of "${userText}" stands out most to you right now?`
+    };
+    coreReply = generalPool[tone];
+  }
+
+  return coreReply;
+}
+
 function renderHeaderAndAccount() {
   document.getElementById('headerAvatar').textContent = state.account.avatar;
   document.getElementById('headerIgn').textContent = state.account.ign;
   document.getElementById('headerStatusText').textContent = state.account.status;
   document.getElementById('bannerIgn').textContent = state.account.ign;
   document.getElementById('bannerUserId').textContent = `ID: ${state.account.userId}`;
+  document.getElementById('aiToneSelect').value = state.aiTone || 'chill';
 }
 
 function switchTab(tabId) {
@@ -287,7 +351,7 @@ function renderPersonas() {
     card.innerHTML = `
       <div class="avatar-ring">${escapeHTML(t.avatar)}</div>
       <div class="persona-name">${escapeHTML(t.name)}</div>
-      <div class="persona-mood">${escapeHTML(t.mood)}</div>
+      <div class="persona-mood">${escapeHTML(t.isPersona ? 'AI • ' + t.mood : t.mood)}</div>
     `;
     card.addEventListener('click', () => openChatWithTarget(t.id));
     strip.appendChild(card);
@@ -306,7 +370,11 @@ function renderFeed() {
         <div class="post-author-wrap">
           <div class="post-avatar">${escapeHTML(post.avatar)}</div>
           <div>
-            <div class="post-author-name">${escapeHTML(post.author)} <span class="id-tag">${escapeHTML(post.authorId || 'ST-0000')}</span></div>
+            <div class="post-author-name">
+              ${escapeHTML(post.author)}
+              <span class="id-tag">${escapeHTML(post.authorId || 'ST-0000')}</span>
+              ${post.isPersona ? '<span class="ai-badge">AI</span>' : ''}
+            </div>
             <div class="post-meta">${escapeHTML(post.time)} • ${escapeHTML(state.world.name)}</div>
           </div>
         </div>
@@ -360,6 +428,7 @@ function renderConnectDirectory() {
         <div style="font-weight: 700; font-size: 0.92rem;">
           ${escapeHTML(u.avatar)} ${escapeHTML(u.ign)}
           <span class="id-tag">${escapeHTML(u.userId)}</span>
+          ${u.isPersona ? '<span class="ai-badge">AI Bot</span>' : '<span class="id-tag">User</span>'}
         </div>
         <div style="font-size: 0.78rem; color: var(--text-muted);">${escapeHTML(u.status)} — ${escapeHTML(u.bio)}</div>
       </div>
@@ -408,7 +477,7 @@ function renderChats() {
     const pill = document.createElement('button');
     pill.type = 'button';
     pill.className = `thread-pill ${t.id === state.activeChatId ? 'active' : ''}`;
-    pill.textContent = `${t.avatar} ${t.name} (${t.userId})`;
+    pill.textContent = `${t.avatar} ${t.name} ${t.isPersona ? '• AI' : `(${t.userId})`}`;
     pill.addEventListener('click', () => {
       state.activeChatId = t.id;
       saveState();
@@ -422,7 +491,7 @@ function renderChats() {
   chatBox.innerHTML = '';
 
   if (thread.length === 0) {
-    chatBox.innerHTML = `<p style="font-size: 0.84rem; color: var(--text-muted); text-align: center; margin-top: 20px;">Start chatting with unlimited messages—zero cooldowns or limits.</p>`;
+    chatBox.innerHTML = `<p style="font-size: 0.84rem; color: var(--text-muted); text-align: center; margin-top: 20px;">Unlimited chat ready—no energy or gem limits.</p>`;
   }
 
   thread.forEach((m) => {
@@ -448,7 +517,7 @@ function renderWorldAndGallery() {
   const grid = document.getElementById('photoGalleryGrid');
   grid.innerHTML = '';
   if (state.gallery.length === 0) {
-    grid.innerHTML = `<p style="font-size: 0.82rem; color: var(--text-muted);">No photo cards saved yet. Ask a chatmate for a pic in Chats!</p>`;
+    grid.innerHTML = `<p style="font-size: 0.82rem; color: var(--text-muted);">No photo cards saved yet. Ask an AI character for a pic in Chats!</p>`;
     return;
   }
 
@@ -467,6 +536,11 @@ document.querySelectorAll('.nav-btn').forEach((btn) => {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 });
 
+document.getElementById('aiToneSelect').addEventListener('change', (e) => {
+  state.aiTone = e.target.value;
+  saveState();
+});
+
 document.getElementById('publishPostBtn').addEventListener('click', () => {
   const input = document.getElementById('postInput');
   const text = input.value.trim();
@@ -480,7 +554,8 @@ document.getElementById('publishPostBtn').addEventListener('click', () => {
     time: 'Just now',
     text,
     likes: 0,
-    likedByUser: false
+    likedByUser: false,
+    isPersona: false
   });
   input.value = '';
   saveState();
@@ -498,51 +573,59 @@ function sendChatMessage(text, forcePhoto = false) {
   if (!state.messages[targetId]) state.messages[targetId] = [];
 
   const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const messageText = clean || 'Can you send me a pic of where you are?';
+
   state.messages[targetId].push({
     id: `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     sender: 'user',
-    text: clean || 'Can you send me a pic of your current spot?',
+    text: messageText,
     time: nowTime,
     photo: null
   });
 
-  const targets = getAllChatTargets();
-  const targetObj = targets.find((t) => t.id === targetId);
-  const wantsPhoto = forcePhoto || /\b(pic|photo|picture|snapshot|view|spot)\b/i.test(clean);
-
-  if (targetObj && targetObj.isPersona) {
-    let photoObj = null;
-    if (wantsPhoto) {
-      const tpl = SCENIC_TEMPLATES[Math.floor(Math.random() * SCENIC_TEMPLATES.length)];
-      photoObj = {
-        id: `ph-${Date.now()}`,
-        ...tpl,
-        senderName: targetObj.name,
-        time: nowTime
-      };
-      state.gallery.unshift(photoObj);
-    }
-
-    const replies = [
-      `Right here in ${state.world.name}! ${clean ? `About "${clean}"—I'm totally down.` : 'What should we do next?'}`,
-      `Catching ${state.world.weather.toLowerCase()} over at ${state.world.spot}. Unlimited chat anytime!`,
-      wantsPhoto
-        ? `Here is a snapshot from my spot in ${state.world.name} for you!`
-        : `Always here to chat with ${state.account.ign}. Tell me more!`
-    ];
-
-    state.messages[targetId].push({
-      id: `m-r-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      sender: 'peer',
-      text: replies[Math.floor(Math.random() * replies.length)],
-      time: nowTime,
-      photo: photoObj
-    });
-  }
-
   saveState();
   renderChats();
-  renderWorldAndGallery();
+
+  const targets = getAllChatTargets();
+  const targetObj = targets.find((t) => t.id === targetId);
+  const wantsPhoto = forcePhoto || /\b(pic|photo|picture|snapshot|view|spot)\b/i.test(messageText);
+
+  // Automatic AI reply when chatting with a non-human persona/bot
+  if (targetObj && targetObj.isPersona && !isGeneratingAiReply) {
+    isGeneratingAiReply = true;
+    const typingEl = document.getElementById('typingIndicator');
+    typingEl.textContent = `${targetObj.name} (AI) is typing...`;
+    typingEl.style.display = 'block';
+
+    setTimeout(() => {
+      let photoObj = null;
+      if (wantsPhoto) {
+        const tpl = SCENIC_TEMPLATES[Math.floor(Math.random() * SCENIC_TEMPLATES.length)];
+        photoObj = {
+          id: `ph-${Date.now()}`,
+          ...tpl,
+          senderName: targetObj.name,
+          time: nowTime
+        };
+        state.gallery.unshift(photoObj);
+      }
+
+      const aiText = generateAiBotReply(targetObj, messageText, wantsPhoto);
+      state.messages[targetId].push({
+        id: `m-ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        sender: 'peer',
+        text: aiText,
+        time: nowTime,
+        photo: photoObj
+      });
+
+      typingEl.style.display = 'none';
+      isGeneratingAiReply = false;
+      saveState();
+      renderChats();
+      renderWorldAndGallery();
+    }, 450);
+  }
 }
 
 document.getElementById('chatForm').addEventListener('submit', (e) => {
@@ -635,7 +718,7 @@ document.getElementById('saveNewCharBtn').addEventListener('click', () => {
   const name = document.getElementById('newCharName').value.trim();
   if (!name) return;
   const avatar = document.getElementById('newCharAvatar').value.trim() || '🌙';
-  const mood = document.getElementById('newCharMood').value.trim() || 'Chilling';
+  const mood = document.getElementById('newCharMood').value.trim() || 'Stargazing & chilling';
   const style = document.getElementById('newCharStyle').value.trim() || 'friendly';
   const id = `char-${Date.now()}`;
   const userId = `ST-${Math.floor(2000 + Math.random() * 7999)}`;
@@ -647,7 +730,7 @@ document.getElementById('saveNewCharBtn').addEventListener('click', () => {
     {
       id: `m-init-${Date.now()}`,
       sender: 'peer',
-      text: `Hey ${state.account.ign}! I'm ${name} (${userId}). Ask me for a pic or chat anytime!`,
+      text: `Hey ${state.account.ign}! I'm ${name} (AI Bot • ${userId}). Ask me for a pic or chat anytime!`,
       time: 'Now',
       photo: null
     }
